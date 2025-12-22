@@ -6,24 +6,44 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config.database import get_session
 from app.models.ticket import Ticket
-from app.schemas.ticket import TicketOut, TicketUpdate
+from app.schemas.ticket import TicketOut, TicketUpdate, TicketListOut
 from app.dao.tickets_dao import TicketDAO
 from app.services.webhook_service import WebhookService
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
 
 
-@router.get("", response_model=list[TicketOut])
+@router.get("", response_model=TicketListOut)
 async def list_tickets(
     q: str | None = Query(default=None, description="simple text search"),
+    status: str | None = Query(default=None, description="open|pending|closed"),
+    priority: str | None = Query(default=None, description="low|medium|high"),
+    channel: str | None = Query(default=None, description="ticket channel"),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    sort: str = Query(default="created_at", description="id|created_at|priority|status|customer_name|channel"),
+    order: str = Query(default="desc", description="asc|desc"),
     session: AsyncSession = Depends(get_session),
 ):
-    """
-    List tickets.
-    Optionally filter by text via query parameter `q`.
-    """
+    allowed_sort = {"id", "created_at", "priority", "status", "customer_name", "channel"}
+    if sort not in allowed_sort:
+        raise HTTPException(status_code=400, detail=f"Invalid sort. Allowed: {sorted(allowed_sort)}")
+    if order.lower() not in {"asc", "desc"}:
+        raise HTTPException(status_code=400, detail="Invalid order. Use: asc|desc")
+
     dao = TicketDAO(session)
-    return await dao.list_all(query_filter=q)
+    items, total = await dao.list_paginated(
+        q=q,
+        status=status,
+        priority=priority,
+        channel=channel,
+        limit=limit,
+        offset=offset,
+        sort=sort,
+        order=order,
+    )
+
+    return TicketListOut(items=items, total=total, limit=limit, offset=offset)
 
 
 @router.patch("/{ticket_id}", response_model=TicketOut)
