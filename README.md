@@ -101,3 +101,13 @@ Exemplo de payload enviado ao n8n:
 ```
 
 ---
+## Testes Automatizados (Pytest)
+
+Para garantir a confiabilidade das regras de negócio e a estabilidade da API, foi implementada uma suite de testes robusta utilizando `pytest` e `httpx`. [cite_start]Os testes utilizam um banco de dados SQLite em memória (`:memory:`), garantindo que a execução seja rápida e não afete os dados locais.
+
+### Como Executar os Testes
+Certifique-se de estar com o ambiente virtual ativo e dentro da pasta `backend`:
+
+```bash
+cd backend
+python3 -m pytest -v
