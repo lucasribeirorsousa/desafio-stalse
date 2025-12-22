@@ -101,3 +101,42 @@ Exemplo de payload enviado ao n8n:
 ```
 
 ---
+## Testes Automatizados (Pytest)
+
+Para garantir a confiabilidade das regras de negócio e a estabilidade da API, foi implementada uma suite de testes robusta utilizando `pytest` e `httpx`. Os testes utilizam um banco de dados SQLite em memória (`:memory:`), garantindo que a execução seja rápida e não afete os dados locais.
+
+### Como Executar os Testes
+Certifique-se de estar com o ambiente virtual ativo e dentro da pasta `backend`:
+
+```bash
+cd backend
+python3 -m pytest -v
+```
+----
+## Automação com n8n
+
+A solução utiliza o **n8n** para automação de fluxos de trabalho. O backend monitora transições de estado críticas e notifica o n8n de forma assíncrona, garantindo que o usuário não sofra latência na interface.
+
+### Gatilhos de Automação (Triggers)
+O Webhook é disparado automaticamente nas seguintes condições:
+- **Prioridade Crítica**: Sempre que um ticket é atualizado para a prioridade `high`.
+- **Encerramento de Ticket**: Quando um ticket é movido para o status `closed`.
+
+### Como Importar o Workflow
+1. Instale o n8n (via Docker ou Desktop).
+2. Crie um novo workflow.
+3. Vá em **Import from File** e selecione o arquivo `n8n/workflow.json` deste repositório.
+4. Altere a URL do Webhook no seu arquivo `.env` do backend para apontar para a URL gerada pelo seu n8n.
+
+### Estrutura do Payload enviado:
+```json
+{
+  "ticket_id": 18,
+  "customer_name": "Sérgio Melo",
+  "subject": "Produto com defeito",
+  "status": "closed",
+  "priority": "low",
+  "event_type": "status_transition"
+}
+```
+---

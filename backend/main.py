@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config.database import Base, engine, AsyncSessionLocal
 from app.api.router import api_router
+from app.config.cors import cors_config
 from app.services.seed_service import seed_if_empty
 
 logging.basicConfig(
@@ -18,6 +19,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Mini Inbox API", version="1.0.0")
+
+app.add_middleware(**cors_config)
 
 app.include_router(api_router)
 
